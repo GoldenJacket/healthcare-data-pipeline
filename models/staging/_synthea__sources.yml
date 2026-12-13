@@ -1,0 +1,13 @@
+version: 2
+
+sources:
+  - name: synthea
+    description: Raw Synthea CSV export. Point SYNTHEA_DIR at a folder of CSVs (defaults to the full local generate).
+    config:
+      external_location: "read_csv('{{ env_var('SYNTHEA_DIR', 'data/synthea/csv') }}/{name}.csv', header = true)"
+    tables:
+      - name: patients
+      - name: encounters
+      - name: conditions
+      - name: payers
+      - name: organizations

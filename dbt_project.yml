@@ -1,0 +1,10 @@
+name: healthcare
+version: "0.1.0"
+profile: healthcare
+
+models:
+  healthcare:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table

@@ -1,0 +1,23 @@
+version: 2
+
+models:
+  - name: fct_encounters
+    description: One row per encounter, with payer and organization names and what the patient paid.
+    columns:
+      - name: encounter_id
+        data_tests: [unique, not_null]
+      - name: duration_minutes
+        data_tests:
+          - non_negative
+      - name: patient_cost
+        data_tests:
+          - non_negative
+
+  - name: dim_patients
+    description: One row per patient with lifetime utilization. No direct identifiers.
+    columns:
+      - name: patient_id
+        data_tests: [unique, not_null]
+      - name: age_years
+        data_tests:
+          - non_negative

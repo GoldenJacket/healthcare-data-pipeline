@@ -1,0 +1,64 @@
+version: 2
+
+models:
+  - name: stg_synthea__patients
+    columns:
+      - name: patient_id
+        data_tests: [unique, not_null]
+      - name: birth_date
+        data_tests: [not_null]
+      - name: gender
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [M, F]
+
+  - name: stg_synthea__encounters
+    columns:
+      - name: encounter_id
+        data_tests: [unique, not_null]
+      - name: patient_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_synthea__patients')
+                field: patient_id
+      - name: payer_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_synthea__payers')
+                field: payer_id
+      - name: organization_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_synthea__organizations')
+                field: organization_id
+      - name: encounter_class
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [ambulatory, wellness, outpatient, emergency, urgentcare, inpatient, home, virtual, snf, hospice]
+
+  - name: stg_synthea__conditions
+    columns:
+      - name: patient_id
+        data_tests: [not_null]
+      - name: encounter_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_synthea__encounters')
+                field: encounter_id
+
+  - name: stg_synthea__payers
+    columns:
+      - name: payer_id
+        data_tests: [unique, not_null]
+
+  - name: stg_synthea__organizations
+    columns:
+      - name: organization_id
+        data_tests: [unique, not_null]
