@@ -5,3 +5,12 @@ healthcare:
       type: duckdb
       path: warehouse.duckdb
       threads: 4
+    databricks:
+      type: databricks
+      catalog: workspace
+      schema: healthcare
+      host: dbc-309a27fe-3ec4.cloud.databricks.com
+      http_path: /sql/1.0/warehouses/525d6cfe72546efc
+      auth_type: oauth
+      client_id: databricks-cli  # same OAuth app as load_bronze.py, so one browser sign-in covers both
+      threads: 1  # ponytail: parallel sessions hang on the Free Edition starter warehouse; raise on a paid warehouse

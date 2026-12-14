@@ -1,5 +1,5 @@
 select
-    id::varchar as organization_id,
+    id::string as organization_id,
     name        as organization_name,
     city,
     state

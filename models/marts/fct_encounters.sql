@@ -6,7 +6,7 @@ select
     e.reason_description,
     e.started_at,
     e.stopped_at,
-    date_diff('minute', e.started_at, e.stopped_at) as duration_minutes,
+    {{ dbt.datediff('e.started_at', 'e.stopped_at', 'minute') }} as duration_minutes,
     o.organization_name,
     p.payer_name,
     e.total_claim_cost,
