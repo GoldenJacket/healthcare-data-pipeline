@@ -19,7 +19,7 @@ select
     p.birth_date,
     p.death_date,
     p.death_date is not null as is_deceased,
-    date_diff('year', p.birth_date, coalesce(p.death_date, current_date)) as age_years,
+    {{ dbt.datediff('p.birth_date', 'coalesce(p.death_date, current_date)', 'year') }} as age_years,
     p.gender,
     p.race,
     p.ethnicity,
