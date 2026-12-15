@@ -1,7 +1,7 @@
-"""Land Synthea CSVs in Databricks as bronze tables: upload to a Unity Catalog volume, then CTAS each file.
+"""Land Synthea CSVs in a Unity Catalog volume, then rebuild the bronze tables with ingest_bronze.sql.
 
-Columns stay strings; the dbt staging models do the typing. Tables land in workspace.synthea, which is
-the schema the `synthea` dbt source resolves to on the databricks target.
+Run this from a laptop when there is new data; the scheduled Databricks job (databricks.yml) re-runs only the
+ingest and dbt steps. Tables land in workspace.synthea, the schema the `synthea` dbt source resolves to.
 """
 
 import os
@@ -33,8 +33,11 @@ sql(f"create volume if not exists {SCHEMA}.raw")
 for t in TABLES:
     with open(f"{src}/{t}.csv", "rb") as f:
         w.files.upload(f"{VOLUME}/{t}.csv", f, overwrite=True)
-    sql(
-        f"create or replace table {SCHEMA}.{t} as select * from read_files("
-        f"'{VOLUME}/{t}.csv', format => 'csv', header => true, inferSchema => false)"
-    )
-    print(f"loaded {SCHEMA}.{t}")
+    print(f"landed {VOLUME}/{t}.csv")
+
+# Same SQL the Databricks job's ingest_bronze task runs.
+with open("ingest_bronze.sql") as f:
+    body = "\n".join(line for line in f if not line.lstrip().startswith("--"))
+for statement in filter(str.strip, body.split(";")):
+    sql(statement)
+print(f"rebuilt bronze tables in {SCHEMA}")

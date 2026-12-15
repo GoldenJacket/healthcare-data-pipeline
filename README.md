@@ -37,11 +37,20 @@ No time to generate? `SYNTHEA_DIR=data/sample uv run dbt build --profiles-dir .`
 
 ### On Databricks
 
-Raw CSVs land in a Unity Catalog volume and become bronze tables in `workspace.synthea`; dbt builds the staging views (silver) and marts (gold) in `workspace.healthcare`. Auth is browser OAuth, so there is no token to manage. Edit `host` and `http_path` in `profiles.yml` (and `HOST`, `WAREHOUSE_ID` in `load_bronze.py`) to point at your own workspace.
+Raw CSVs land in a Unity Catalog volume and `ingest_bronze.sql` turns them into bronze tables in `workspace.synthea`; dbt builds the staging views (silver) and marts (gold) in `workspace.healthcare`. Auth is browser OAuth, so there is no token to manage. Edit `host` and `http_path` in `profiles.yml` (and `HOST`, `WAREHOUSE_ID` in `load_bronze.py`) to point at your own workspace.
 
 ```bash
 SYNTHEA_DIR=data/sample uv run python load_bronze.py
 uv run dbt build --profiles-dir . --target databricks
+```
+
+### Scheduled job
+
+`databricks.yml` is a Databricks Asset Bundle that deploys a daily job (6 AM Eastern): `ingest_bronze` rebuilds the bronze tables from the volume, then `dbt_build` runs every model and test on the SQL warehouse. If ingest fails, dbt never runs; if a dbt test fails, everything downstream of that model is skipped and the run fails and emails the owner. Landing new CSVs stays a laptop step (`load_bronze.py`), the way an upstream system would drop files into cloud storage.
+
+```bash
+databricks bundle deploy
+databricks bundle run healthcare_pipeline
 ```
 
 ## Dashboard
@@ -80,4 +89,4 @@ What it shows:
 - [x] Synthea generation, dbt staging and marts on DuckDB, tests, CI
 - [x] Bronze load into Databricks Unity Catalog, same dbt models on a serverless SQL warehouse
 - [x] Databricks AI/BI dashboard on the marts
-- [ ] Orchestrate load + build as a Databricks job
+- [x] Daily Databricks job (ingest, then dbt build) defined as code in an Asset Bundle

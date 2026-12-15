@@ -1,0 +1,52 @@
+# Databricks Asset Bundle: deploys the daily pipeline job. `databricks bundle deploy` then `databricks bundle run healthcare_pipeline`.
+bundle:
+  name: healthcare-data-pipeline
+
+variables:
+  warehouse_id:
+    default: 525d6cfe72546efc
+
+targets:
+  prod:
+    mode: production
+    default: true
+    workspace:
+      host: https://dbc-309a27fe-3ec4.cloud.databricks.com
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
+
+resources:
+  jobs:
+    healthcare_pipeline:
+      name: healthcare-pipeline
+      schedule:
+        quartz_cron_expression: "0 0 6 * * ?"
+        timezone_id: America/New_York
+      email_notifications:
+        on_failure:
+          - ${workspace.current_user.userName}
+
+      tasks:
+        # Bronze: rebuild raw tables from CSVs already landed in the volume (load_bronze.py does the landing).
+        - task_key: ingest_bronze
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ./ingest_bronze.sql
+
+        # Silver + gold + tests. A failing test skips everything downstream of that model and fails the run.
+        - task_key: dbt_build
+          depends_on:
+            - task_key: ingest_bronze
+          environment_key: dbt
+          dbt_task:
+            project_directory: ./
+            profiles_directory: ./
+            commands:
+              - dbt build --target job
+
+      environments:
+        - environment_key: dbt
+          spec:
+            environment_version: "5"
+            dependencies:
+              - dbt-databricks~=1.11
