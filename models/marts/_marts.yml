@@ -21,3 +21,25 @@ models:
       - name: age_years
         data_tests:
           - non_negative
+
+unit_tests:
+  - name: dim_patients_age_counts_full_years
+    description: Age only ticks over on the birthday, including the day after a Dec 31 birth and a Feb 29 birth.
+    model: dim_patients
+    given:
+      - input: ref('stg_synthea__patients')
+        rows:
+          - {patient_id: dec31, birth_date: 2000-12-31, death_date: 2001-01-01}
+          - {patient_id: on_birthday, birth_date: 2000-06-15, death_date: 2020-06-15}
+          - {patient_id: day_before, birth_date: 2000-06-15, death_date: 2020-06-14}
+          - {patient_id: leap_day, birth_date: 2000-02-29, death_date: 2021-02-28}
+      - input: ref('fct_encounters')
+        rows: []
+      - input: ref('stg_synthea__conditions')
+        rows: []
+    expect:
+      rows:
+        - {patient_id: dec31, age_years: 0}
+        - {patient_id: on_birthday, age_years: 20}
+        - {patient_id: day_before, age_years: 19}
+        - {patient_id: leap_day, age_years: 20}

@@ -12,6 +12,11 @@ cond as (
     select patient_id, count(distinct condition_code) as distinct_condition_count
     from {{ ref('stg_synthea__conditions') }}
     group by 1
+),
+
+pat as (
+    select *, coalesce(death_date, current_date) as age_as_of
+    from {{ ref('stg_synthea__patients') }}
 )
 
 select
@@ -19,7 +24,10 @@ select
     p.birth_date,
     p.death_date,
     p.death_date is not null as is_deceased,
-    {{ dbt.datediff('p.birth_date', 'coalesce(p.death_date, current_date)', 'year') }} as age_years,
+    -- full years: subtract one if the birthday has not come round yet in the as-of year
+    year(p.age_as_of) - year(p.birth_date)
+        - case when month(p.age_as_of) * 100 + day(p.age_as_of) < month(p.birth_date) * 100 + day(p.birth_date) then 1 else 0 end
+        as age_years,
     p.gender,
     p.race,
     p.ethnicity,
@@ -29,6 +37,6 @@ select
     coalesce(enc.lifetime_claim_cost, 0)      as lifetime_claim_cost,
     enc.last_encounter_date,
     coalesce(cond.distinct_condition_count, 0) as distinct_condition_count
-from {{ ref('stg_synthea__patients') }} p
+from pat p
 left join enc using (patient_id)
 left join cond using (patient_id)

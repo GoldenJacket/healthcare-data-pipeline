@@ -56,6 +56,7 @@ What it shows:
 - Inpatient stays average about $19.7K each, 16 times a wellness visit, yet they are only 7% of total claims. Volume wins: ambulatory visits average $4.1K but account for 71% of spend.
 - Uninsured patients paid all $13.6M of their claims out of pocket; Medicaid patients paid $0.2M of $12.4M.
 - Medicare is the largest payer by a wide margin.
+- The spring 2021 spike in outpatient visits is the COVID-19 vaccine rollout: outpatient visits peaked at 271 in April 2021 (about 40 in a typical month), driven by vaccine-administration encounters that did not exist in 2019; the immunization records show 833 Pfizer, Moderna and J&J doses between February and June. Synthea models the vaccine campaign but no COVID diagnoses.
 
 [Live dashboard](https://dbc-309a27fe-3ec4.cloud.databricks.com/dashboardsv3/01f1f81e0dc11491838ed1767f8a0221/published?o=7474655541672592) (requires access to the Databricks workspace).
 
@@ -72,7 +73,7 @@ What it shows:
 
 ## Tests
 
-24 dbt data tests: unique and not-null keys, foreign keys between encounters, patients, payers and organizations, accepted values for gender and encounter class, and a custom `non_negative` test on costs, durations and ages. CI runs `dbt build` on every push, so a failing test fails the build.
+24 dbt data tests and a unit test: unique and not-null keys, foreign keys between encounters, patients, payers and organizations, accepted values for gender and encounter class, and a custom `non_negative` test on costs, durations and ages. The unit test pins down the age calculation on birthdays, the day after a Dec 31 birth and a Feb 29 birth. CI runs `dbt build` on every push, so a failing test fails the build.
 
 ## Roadmap
 
