@@ -1,6 +1,6 @@
 # healthcare-data-pipeline
 
-![CI](https://github.com/GoldenJacket/healthcare-data-pipeline/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/zacharytwallace/healthcare-data-pipeline/actions/workflows/ci.yml/badge.svg)
 
 An end-to-end healthcare analytics pipeline built on synthetic patient records from [Synthea](https://github.com/synthetichealth/synthea). The same dbt models run locally on DuckDB and in the cloud on Databricks (Unity Catalog, serverless SQL warehouse).
 
