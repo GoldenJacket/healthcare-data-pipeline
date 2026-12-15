@@ -9,7 +9,7 @@ flowchart LR
     A[Synthea<br/>synthetic patients] -->|CSV| B[(Raw<br/>external CSV sources)]
     B --> C[dbt staging<br/>typed, renamed, PII dropped]
     C --> D[dbt marts<br/>fct_encounters, dim_patients]
-    D --> E[Dashboard<br/>planned]
+    D --> E[Databricks AI/BI<br/>dashboard]
     C -. tests .-> T{{dbt data tests}}
     D -. tests .-> T
     G[GitHub Actions] -->|every push| T
@@ -44,6 +44,21 @@ SYNTHEA_DIR=data/sample uv run python load_bronze.py
 uv run dbt build --profiles-dir . --target databricks
 ```
 
+## Dashboard
+
+A Databricks AI/BI dashboard on the marts, covering January 2017 through the last full month (1,041 patients, 45K encounters, $146M in claims).
+
+![Dashboard overview: KPIs, claims by payer, average cost by encounter type](docs/dashboard-overview.png)
+![Dashboard trends: encounters per month by class, living patients by age](docs/dashboard-trends.png)
+
+What it shows:
+
+- Inpatient stays average about $19.7K each, 16 times a wellness visit, yet they are only 7% of total claims. Volume wins: ambulatory visits average $4.1K but account for 71% of spend.
+- Uninsured patients paid all $13.6M of their claims out of pocket; Medicaid patients paid $0.2M of $12.4M.
+- Medicare is the largest payer by a wide margin.
+
+[Live dashboard](https://dbc-309a27fe-3ec4.cloud.databricks.com/dashboardsv3/01f1f81e0dc11491838ed1767f8a0221/published?o=7474655541672592) (requires access to the Databricks workspace).
+
 ## Models
 
 | Layer | Model | Grain |
@@ -63,5 +78,5 @@ uv run dbt build --profiles-dir . --target databricks
 
 - [x] Synthea generation, dbt staging and marts on DuckDB, tests, CI
 - [x] Bronze load into Databricks Unity Catalog, same dbt models on a serverless SQL warehouse
-- [ ] Databricks dashboard on the marts
+- [x] Databricks AI/BI dashboard on the marts
 - [ ] Orchestrate load + build as a Databricks job
