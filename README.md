@@ -90,3 +90,9 @@ What it shows:
 - [x] Bronze load into Databricks Unity Catalog, same dbt models on a serverless SQL warehouse
 - [x] Databricks AI/BI dashboard on the marts
 - [x] Daily Databricks job (ingest, then dbt build) defined as code in an Asset Bundle
+
+## Future work
+
+- **Claims.** Synthea also writes `claims.csv` (about 115K claims) and `claims_transactions.csv` (about 1.3M line-level charges, payments and adjustments), which this pipeline doesn't use yet. Modeling them would add the payer view: claim lifecycle, primary versus secondary insurance, denials and adjustments.
+- **Incremental loads.** Every run rebuilds the bronze tables from scratch. With continuously arriving files, Auto Loader ingestion and incremental dbt models would process only what's new.
+- **A richer star schema.** Add `dim_payer`, `dim_organization` and `dim_date` around the encounter and claim facts.
